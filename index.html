@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bien. Le restaurant - الفاتورة الذكية</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #ffffff;
+            color: #000000;
+            padding: 50px 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            border: 2px solid #000000;
+            padding: 30px;
+            border-radius: 8px;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #555;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background-color: #333333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Bien. Le restaurant</h1>
+        <p>مرحباً بك في نظام الفواتير والمنيو الذكي الخاص بالمطعم</p>
+        
+        <!-- الزر المسؤول عن طلب وتحميل الـ PDF -->
+        <button id="downloadMenuBtn" class="btn">تحميل الفاتورة الذكية (PDF)</button>
+    </div>
+
+    <!-- كود الجافاسكريبت والربط مع الـ API والتوكن الخاص بك -->
+    <script>
+      const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9"; // التوكن المستخرج من حسابك
+      const templateId = 1649702; // الـ ID الخاص بقالبك
+
+      const requestData = {
+        "template": {
+          "id": templateId
+        },
+        "data": {
+          "restaurant_name": "Bien. Le restaurant",
+          "order_date": "2026-06-13",
+          "items": [
+            { "name": "OJJA FRUIT DE MER", "price": "28 DT" },
+            { "name": "POULPE GRILLÉ", "price": "38 DT" }
+          ],
+          "total_price": "66 DT"
+        },
+        "format": "pdf",
+        "output": "url",
+        "name": "Invoice"
+      };
+
+      document.getElementById('downloadMenuBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('downloadMenuBtn');
+        btn.innerText = "جاري تحضير الملف...";
+        btn.disabled = true;
+
+        try {
+          const response = await fetch('https://us1.pdfgeneratorapi.com/v4/documents/generate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(requestData)
+          });
+
+          const result = await response.json();
+          
+          if (result.response) {
+            // فتح رابط الـ PDF المولد تلقائياً لشعار وأطباق المطعم في صفحة جديدة
+            window.open(result.response, '_blank');
+          } else {
+            alert("حدث خطأ أثناء الاتصال بالمنصة، تثبت من الإعدادات.");
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          alert("تثبت من اتصال الإنترنت.");
+        } finally {
+          btn.innerText = "تحميل الفاتورة الذكية (PDF)";
+          btn.disabled = false;
+        }
+      });
+    </script>
+
+</body>
+</html>
